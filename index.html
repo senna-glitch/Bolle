@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Bolle</title>
+
+<!-- PWA meta tags -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bolle">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#534AB7">
+<meta name="description" content="Het Nederlandse kaartspel Bolle voor 3–6 spelers">
+
+<!-- PWA icons voor iOS -->
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120.png">
+<link rel="apple-touch-icon" sizes="76x76" href="icons/icon-76.png">
+
+<!-- Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Splash screen kleur -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);}
+body{background:#f5f5f0;color:#1a1a1a;min-height:100vh;min-height:100dvh;}
+.sc{display:none;padding:14px;padding-top:calc(14px + var(--safe-top));padding-bottom:calc(14px + var(--safe-bottom));flex-direction:column;min-height:100vh;min-height:100dvh;}
+.sc.on{display:flex;}
+h2{font-size:18px;font-weight:500;margin-bottom:12px;}
+.card{background:#fff;border-radius:12px;border:0.5px solid rgba(0,0,0,0.12);padding:14px;margin-bottom:10px;}
+button{display:block;width:100%;padding:13px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.25);background:transparent;font-size:15px;font-family:inherit;cursor:pointer;color:#1a1a1a;margin-bottom:8px;}
+button:active{background:#ebebeb;}
+button.pri{background:#534AB7;color:#fff;border:none;font-weight:500;}
+button.pri:active{background:#3C3489;}
+input{width:100%;padding:11px 12px;border-radius:8px;border:0.5px solid rgba(0,0,0,0.25);background:#fff;font-size:16px;font-family:inherit;color:#1a1a1a;outline:none;margin-bottom:8px;}
+input:focus{border-color:#534AB7;}
+.tag{font-size:12px;color:#666;margin-bottom:5px;}
+.bdg{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:500;}
+.bp{background:#EEEDFE;color:#3C3489;}
+.br{background:#FCEBEB;color:#791F1F;}
+.bg{background:#EAF3DE;color:#27500A;}
+.ba{background:#FAEEDA;color:#633806;}
+.hand{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:8px 0;}
+.pc{width:58px;height:86px;border-radius:9px;background:#fff;border:1.5px solid rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;user-select:none;transition:transform 0.1s,border-color 0.1s;}
+.pc:active{transform:translateY(-7px) scale(1.05);border-color:#534AB7;}
+.pc.fd{background:#534AB7;border-color:#3C3489;color:#fff;font-size:28px;cursor:default;}
+.pc .su{font-size:21px;}
+.pc .rk{font-size:13px;font-weight:600;}
+.red{color:#D85A30;}
+.blk{color:#1a1a1a;}
+.trick-wrap{display:flex;gap:8px;justify-content:center;align-items:flex-end;flex-wrap:wrap;padding:6px 0;min-height:96px;}
+.tc{width:52px;height:76px;border-radius:8px;background:#fff;border:1.5px solid rgba(0,0,0,0.15);display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.bid-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0;}
+.bb{padding:16px 0;font-size:20px;font-weight:600;border-radius:10px;border:0.5px solid rgba(0,0,0,0.25);background:#fff;cursor:pointer;color:#1a1a1a;width:100%;margin:0;transition:background 0.08s,color 0.08s,transform 0.08s;}
+.bb:active:not(:disabled){background:#534AB7;color:#fff;transform:scale(0.93);}
+.bb:disabled{opacity:0.22;cursor:not-allowed;}
+.sbar{background:#EEEDFE;border-radius:8px;padding:9px 14px;margin-bottom:10px;font-size:14px;color:#3C3489;text-align:center;font-weight:500;}
+.rind{display:flex;gap:5px;justify-content:center;margin-bottom:10px;flex-wrap:wrap;}
+.rd{width:9px;height:9px;border-radius:50%;background:rgba(0,0,0,0.13);}
+.rd.done{background:#9FE1CB;}
+.rd.cur{background:#534AB7;}
+.rd.mid{background:#FAC775;}
+.bol-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#D85A30;margin:0 1px;vertical-align:middle;}
+.score-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th,td{padding:6px 4px;text-align:center;border-bottom:0.5px solid rgba(0,0,0,0.08);}
+th{font-weight:500;font-size:11px;color:#666;}
+td:first-child,th:first-child{text-align:left;white-space:nowrap;padding-left:0;}
+.cover{background:#f0f0ec;border-radius:12px;padding:18px;text-align:center;margin-bottom:10px;}
+.pname{font-size:20px;font-weight:600;color:#534AB7;margin-bottom:4px;}
+.others-hand{display:flex;flex-direction:column;gap:8px;margin-bottom:4px;}
+.other-row{display:flex;align-items:center;gap:8px;}
+.other-name{font-size:12px;color:#666;width:60px;flex-shrink:0;text-align:right;}
+.other-cards{display:flex;gap:5px;flex-wrap:wrap;}
+.pc-sm{width:40px;height:58px;border-radius:6px;background:#fff;border:1.5px solid rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.pc-sm .su{font-size:15px;}
+.pc-sm .rk{font-size:10px;font-weight:600;}
+.reveal-box{background:#FAEEDA;border-radius:12px;border:0.5px solid #EF9F27;padding:14px;margin-bottom:10px;text-align:center;}
+/* Install banner */
+#install-banner{display:none;position:fixed;bottom:0;left:0;right:0;background:#534AB7;color:#fff;padding:12px 16px;padding-bottom:calc(12px + var(--safe-bottom));z-index:999;font-size:14px;}
+#install-banner .ib-inner{display:flex;align-items:center;gap:10px;}
+#install-banner button{margin:0;padding:8px 14px;font-size:13px;background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:8px;width:auto;}
+</style>
+</head>
+<body>
+
+<!-- iOS installeer banner -->
+<div id="install-banner">
+  <div class="ib-inner">
+    <span style="font-size:22px;">🃏</span>
+    <div style="flex:1;">
+      <div style="font-weight:600;margin-bottom:2px;">Voeg Bolle toe aan beginscherm</div>
+      <div style="font-size:12px;opacity:0.85;">Tik <strong>Delen</strong> → <strong>Zet op beginscherm</strong></div>
+    </div>
+    <button onclick="document.getElementById('install-banner').style.display='none'">✕</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="s-home" class="sc on">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+    <div style="font-size:56px;font-weight:700;color:#534AB7;letter-spacing:-3px;margin-bottom:6px;">Bolle</div>
+    <p style="font-size:15px;color:#666;margin-bottom:36px;">Het kaartspel voor 3–6 spelers</p>
+    <button class="pri" onclick="show('s-setup')" style="margin-bottom:10px;">Nieuw spel starten</button>
+  </div>
+  <p style="font-size:12px;color:#aaa;text-align:center;padding-bottom:8px;">Eén telefoon, meerdere spelers</p>
+</div>
+
+<!-- SETUP -->
+<div id="s-setup" class="sc">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+    <button onclick="show('s-home')" style="width:auto;padding:8px 14px;font-size:14px;margin:0;">← Terug</button>
+    <h2 style="margin:0;">Spelers</h2>
+  </div>
+  <div class="card">
+    <div class="tag">Aantal spelers</div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;">
+      <button id="np3" onclick="setN(3)" style="margin:0;">3 spelers</button>
+      <button id="np4" onclick="setN(4)" style="margin:0;">4 spelers</button>
+      <button id="np5" onclick="setN(5)" style="margin:0;">5 spelers</button>
+      <button id="np6" onclick="setN(6)" style="margin:0;">6 spelers</button>
+    </div>
+    <div id="name-inputs"></div>
+  </div>
+  <button class="pri" onclick="startGame()">Spel starten</button>
+</div>
+
+<!-- GEEF DOOR -->
+<div id="s-pass" class="sc">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;">
+    <div class="cover">
+      <div class="tag" style="margin-bottom:6px;">Geef het scherm aan</div>
+      <div class="pname" id="pass-name"></div>
+      <p style="font-size:13px;color:#666;margin-top:4px;">Tik als je klaar bent</p>
+    </div>
+    <button class="pri" onclick="onPass()">Ik ben klaar</button>
+  </div>
+</div>
+
+<!-- KAARTEN OMDRAAIEN -->
+<div id="s-reveal-all" class="sc">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+    <div class="reveal-box">
+      <div style="font-size:36px;margin-bottom:8px;">🃏</div>
+      <div style="font-size:17px;font-weight:600;color:#633806;margin-bottom:4px;">Kaarten omdraaien!</div>
+      <p style="font-size:13px;color:#854F0B;">Iedereen heeft geboden. Alle kaarten worden nu onthuld.</p>
+    </div>
+    <div class="card" id="reveal-all-hands"></div>
+    <button class="pri" onclick="startPlayingAfterReveal()">Spel starten</button>
+  </div>
+</div>
+
+<!-- BIEDEN -->
+<div id="s-bid" class="sc">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <div><span class="bdg bp" id="bid-rlbl"></span><span style="font-size:13px;color:#666;margin-left:6px;" id="bid-clbl"></span></div>
+    <button onclick="goScore()" style="width:auto;padding:5px 12px;font-size:13px;margin:0;">Score</button>
+  </div>
+  <div class="rind" id="rind-bid"></div>
+  <div class="card" style="padding:10px;">
+    <div class="tag">Troef</div>
+    <div id="troef-bid" style="display:flex;justify-content:center;padding:6px 0;min-height:92px;align-items:center;"></div>
+  </div>
+  <div class="card" id="others-bid-wrap" style="display:none;">
+    <div class="tag">Kaarten van de anderen</div>
+    <div class="others-hand" id="others-bid-hand"></div>
+  </div>
+  <div class="card">
+    <div class="tag" id="bid-hand-lbl">Jouw kaarten</div>
+    <div class="hand" id="bid-hand"></div>
+  </div>
+  <div class="card">
+    <div class="tag">Biedingen tot nu toe</div>
+    <div id="bid-so-far" style="font-size:13px;color:#666;min-height:18px;margin-bottom:10px;"></div>
+    <div class="tag">Hoeveel slagen win jij?</div>
+    <div class="bid-grid" id="bid-grid"></div>
+  </div>
+</div>
+
+<!-- SPELEN -->
+<div id="s-play" class="sc">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <span class="bdg bp" id="play-rlbl"></span>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span class="bdg ba" id="play-tlbl"></span>
+      <button onclick="goScore()" style="width:auto;padding:4px 10px;font-size:12px;margin:0;">Score</button>
+    </div>
+  </div>
+  <div class="rind" id="rind-play"></div>
+  <div class="sbar" id="play-status">...</div>
+  <div class="card" style="padding:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div><div class="tag">Troef</div><div id="play-troef" style="font-size:17px;margin-top:2px;"></div></div>
+      <div style="text-align:right;"><div class="tag">Geboden / gewonnen</div><div id="play-bid-info" style="font-size:14px;font-weight:600;margin-top:2px;"></div></div>
+    </div>
+    <div class="tag">Tafel</div>
+    <div class="trick-wrap" id="trick-area"></div>
+  </div>
+  <div class="card" id="others-play-wrap" style="display:none;">
+    <div class="tag">Kaarten van de anderen</div>
+    <div class="others-hand" id="others-play-hand"></div>
+  </div>
+  <div class="card">
+    <div class="tag" id="play-hand-lbl">Jouw hand — tik om te spelen</div>
+    <div class="hand" id="play-hand"></div>
+  </div>
+</div>
+
+<!-- SLAG EINDE -->
+<div id="s-trick-end" class="sc">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+    <div class="cover" style="margin-bottom:14px;">
+      <div class="tag" style="margin-bottom:4px;">Slag gewonnen door</div>
+      <div class="pname" id="trick-winner"></div>
+    </div>
+    <div class="card" id="trick-end-cards" style="margin-bottom:10px;"></div>
+    <button class="pri" id="next-trick-btn" onclick="nextTrick()">Volgende slag →</button>
+  </div>
+</div>
+
+<!-- RONDE EINDE -->
+<div id="s-round-end" class="sc">
+  <h2>Ronde uitslag</h2>
+  <div id="round-results" class="card"></div>
+  <button class="pri" id="nxt-rnd-btn" onclick="nextRound()">Volgende ronde →</button>
+</div>
+
+<!-- SCORE -->
+<div id="s-score" class="sc">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+    <button onclick="backFromScore()" style="width:auto;padding:7px 12px;font-size:13px;margin:0;">← Terug</button>
+    <h2 style="margin:0;">Scorebord</h2>
+  </div>
+  <div class="card score-wrap"><table id="score-tbl"></table></div>
+  <div style="margin-top:6px;font-size:13px;color:#666;"><span class="bol-dot"></span> = bol &nbsp;|&nbsp; getal = punten</div>
+</div>
+
+<!-- EINDSTAND -->
+<div id="s-end" class="sc">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;">
+    <div style="font-size:56px;margin-bottom:10px;">🏆</div>
+    <div class="pname" id="end-winner" style="font-size:26px;margin-bottom:6px;"></div>
+    <p id="end-detail" style="margin-bottom:20px;font-size:14px;color:#666;"></p>
+    <div id="end-list" class="card" style="text-align:left;margin-bottom:16px;"></div>
+    <button class="pri" onclick="location.reload()">Nieuw spel</button>
+  </div>
+</div>
+
+<script>
+const SUITS=['♠','♥','♦','♣'],RED=['♥','♦'];
+const RANKS=['A','K','Q','J','10','9','8','7','6'];
+const RV={A:14,K:13,Q:12,J:11,'10':10,'9':9,'8':8,'7':7,'6':6};
+const RSEQ=[1,2,3,4,5,5,5,4,3,2,1];
+
+let numP=3,names=[],players=[];
+let roundIdx=0,deck=[],hands={},troef=null;
+let bids={},biddingOrder=[],biddingDoneIdx=0;
+let trickWins={},currentTrick=[],trickNum=1,totalTricks=0;
+let activePlayer=0,prevSc='s-bid',currentPlayPid=null;
+
+function show(id){document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0);}
+
+function setN(n){
+  numP=n;
+  [3,4,5,6].forEach(i=>{const b=document.getElementById('np'+i);b.style.background=i===n?'#534AB7':'';b.style.color=i===n?'#fff':'';b.style.border=i===n?'none':'';});
+  const c=document.getElementById('name-inputs');c.innerHTML='';
+  for(let i=0;i<n;i++){const inp=document.createElement('input');inp.placeholder='Speler '+(i+1);inp.id='nm'+i;inp.autocomplete='off';inp.autocorrect='off';inp.autocapitalize='words';c.appendChild(inp);}
+}
+setN(3);
+
+function startGame(){
+  names=[];
+  for(let i=0;i<numP;i++){const v=document.getElementById('nm'+i).value.trim()||'Speler '+(i+1);names.push(v);}
+  players=names.map((n,i)=>({id:i,name:n,score:[],bols:[]}));
+  roundIdx=0;startRound();
+}
+
+function makeDeck(){
+  let minV=numP===3?10:numP===4?9:numP===5?8:7;
+  const rs=RANKS.filter(r=>RV[r]>=minV);
+  let d=[];SUITS.forEach(s=>rs.forEach(r=>d.push({r,s})));
+  for(let i=d.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
+  return d;
+}
+
+function startRound(){
+  const n=RSEQ[roundIdx];
+  totalTricks=n;deck=makeDeck();hands={};trickWins={};currentTrick=[];trickNum=1;bids={};
+  players.forEach(p=>{trickWins[p.id]=0;});
+  let idx=0;players.forEach(p=>{hands[p.id]=deck.slice(idx,idx+n);idx+=n;});
+  troef=(roundIdx!==5&&deck[idx])?deck[idx]:null;
+  biddingOrder=players.map(p=>p.id);biddingDoneIdx=0;
+  passTo(biddingOrder[0],'bid');
+}
+
+function passTo(pid,next){
+  const p=players.find(p=>p.id===pid);
+  document.getElementById('pass-name').textContent=p.name;
+  document.getElementById('pass-name').dataset.pid=pid;
+  document.getElementById('pass-name').dataset.next=next;
+  show('s-pass');
+}
+
+function onPass(){
+  const pid=+document.getElementById('pass-name').dataset.pid;
+  const next=document.getElementById('pass-name').dataset.next;
+  if(next==='bid')showBid(pid);
+  else showPlay(pid);
+}
+
+function isBlind(ri){return ri===0||ri===10;}
+function isClosed(ri){return ri===2||ri===8;}
+
+function showBid(pid){
+  const ri=roundIdx,n=RSEQ[ri];
+  document.getElementById('bid-rlbl').textContent='Ronde '+(ri+1);
+  document.getElementById('bid-clbl').textContent=n+' kaart'+(n>1?'en':'');
+  renderRind('rind-bid');renderTroefCard('troef-bid');
+  const blind=isBlind(ri),closed=isClosed(ri);
+  if(blind){
+    document.getElementById('bid-hand-lbl').textContent='Jouw kaart (mag je NIET zien)';
+    document.getElementById('bid-hand').innerHTML=`<div class="pc fd">&#9646;</div>`;
+    document.getElementById('others-bid-wrap').style.display='block';
+    document.getElementById('others-bid-hand').innerHTML=players.filter(p=>p.id!==pid).map(p=>
+      `<div class="other-row"><span class="other-name">${p.name}</span><div class="other-cards">${hands[p.id].map(c=>smallCard(c)).join('')}</div></div>`
+    ).join('');
+  }else{
+    document.getElementById('others-bid-wrap').style.display='none';
+    if(closed){
+      document.getElementById('bid-hand-lbl').textContent='Jouw kaarten (dicht)';
+      document.getElementById('bid-hand').innerHTML=hands[pid].map(()=>`<div class="pc fd">&#9646;</div>`).join('');
+    }else{
+      document.getElementById('bid-hand-lbl').textContent='Jouw kaarten';
+      document.getElementById('bid-hand').innerHTML=hands[pid].map(c=>visCard(c)).join('');
+    }
+  }
+  const done=biddingOrder.slice(0,biddingDoneIdx);
+  document.getElementById('bid-so-far').textContent=done.map(id=>{const p=players.find(p=>p.id===id);return p.name+': '+bids[id];}).join(' · ')||'Nog niemand geboden';
+  buildBidGrid(n,biddingDoneIdx===players.length-1);
+  show('s-bid');
+}
+
+function buildBidGrid(max,isLast){
+  const done=biddingOrder.slice(0,biddingDoneIdx);
+  const soFar=done.reduce((a,id)=>a+(bids[id]||0),0);
+  let html='';
+  for(let i=0;i<=max;i++){
+    const forbidden=isLast&&(soFar+i===max);
+    html+=`<button class="bb" ${forbidden?'disabled':''} onclick="submitBid(${i})">${i}</button>`;
+  }
+  document.getElementById('bid-grid').innerHTML=html;
+}
+
+function submitBid(n){
+  const pid=biddingOrder[biddingDoneIdx];
+  bids[pid]=n;biddingDoneIdx++;
+  if(biddingDoneIdx>=players.length){
+    if(isBlind(roundIdx)){showRevealAll();}
+    else{activePlayer=0;passTo(players[0].id,'play');}
+  }else{
+    passTo(biddingOrder[biddingDoneIdx],'bid');
+  }
+}
+
+function showRevealAll(){
+  document.getElementById('reveal-all-hands').innerHTML=
+    '<div class="tag" style="margin-bottom:8px;">Alle kaarten</div>'+
+    players.map(p=>{
+      const c=hands[p.id][0];const r=RED.includes(c.s);
+      return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid rgba(0,0,0,0.08);">
+        <div style="width:32px;height:32px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#3C3489;flex-shrink:0;">${p.name[0].toUpperCase()}</div>
+        <span style="flex:1;font-size:14px;">${p.name}</span>
+        <span style="font-size:12px;color:#666;margin-right:6px;">bood: ${bids[p.id]}</span>
+        <div class="pc ${r?'red':'blk'}" style="cursor:default;width:48px;height:70px;"><span class="su">${c.s}</span><span class="rk">${c.r}</span></div>
+      </div>`;
+    }).join('');
+  show('s-reveal-all');
+}
+
+function startPlayingAfterReveal(){
+  activePlayer=0;passTo(players[0].id,'play');
+}
+
+function showPlay(pid){
+  currentPlayPid=pid;
+  const ri=roundIdx,p=players.find(p=>p.id===pid);
+  const isMyTurn=players[activePlayer].id===pid;
+  document.getElementById('play-rlbl').textContent='Ronde '+(ri+1);
+  document.getElementById('play-tlbl').textContent='Slag '+trickNum;
+  document.getElementById('play-status').textContent=isMyTurn?p.name+' is aan de beurt':'Wacht — '+p.name+' kijkt mee';
+  document.getElementById('play-bid-info').textContent=(trickWins[pid]||0)+' / '+bids[pid];
+  renderRind('rind-play');renderTroefSmall('play-troef');renderTrick();
+  const blind=isBlind(ri),closed=isClosed(ri);
+  if(blind){
+    document.getElementById('play-hand-lbl').textContent='Jouw kaart — tik om te spelen';
+    document.getElementById('others-play-wrap').style.display='block';
+    document.getElementById('others-play-hand').innerHTML=players.filter(p=>p.id!==pid).map(p=>
+      `<div class="other-row"><span class="other-name">${p.name}</span><div class="other-cards">${hands[p.id].map(c=>smallCard(c)).join('')}</div></div>`
+    ).join('');
+  }else{
+    document.getElementById('others-play-wrap').style.display='none';
+    document.getElementById('play-hand-lbl').textContent=(closed?'Jouw hand (dicht)':'Jouw hand')+(isMyTurn?' — tik om te spelen':'');
+  }
+  document.getElementById('play-hand').innerHTML=(hands[pid]||[]).map((c,i)=>{
+    if(closed)return`<div class="pc fd" ${isMyTurn?'onclick="tapCard('+i+')"':''}>&#9646;</div>`;
+    const r=RED.includes(c.s);
+    return`<div class="pc ${r?'red':'blk'}" ${isMyTurn?'onclick="tapCard('+i+')"':''}><span class="su">${c.s}</span><span class="rk">${c.r}</span></div>`;
+  }).join('');
+  show('s-play');
+}
+
+function tapCard(i){
+  const pid=currentPlayPid,hand=hands[pid],card=hand[i];
+  currentTrick.push({pid,card});
+  hands[pid]=hand.filter((_,j)=>j!==i);
+  if(currentTrick.length<players.length){
+    activePlayer=(activePlayer+1)%players.length;
+    passTo(players[activePlayer].id,'play');
+  }else{resolveTrick();}
+}
+
+function renderTrick(){
+  const a=document.getElementById('trick-area');
+  if(!currentTrick.length){a.innerHTML='<span style="font-size:13px;color:#666;">Nog leeg</span>';return;}
+  a.innerHTML=currentTrick.map(({pid,card})=>{
+    const p=players.find(p=>p.id===pid);const r=RED.includes(card.s);
+    return`<div style="text-align:center;"><div class="tc ${r?'red':'blk'}"><span style="font-size:18px;">${card.s}</span><span style="font-size:12px;">${card.r}</span></div><div style="font-size:10px;margin-top:3px;color:#666;">${p.name}</div></div>`;
+  }).join('');
+}
+
+function resolveTrick(){
+  const lead=currentTrick[0].card;let winner=currentTrick[0];
+  for(let i=1;i<currentTrick.length;i++){
+    const e=currentTrick[i],c=e.card,w=winner.card;
+    const ct=troef&&c.s===troef.s,wt=troef&&w.s===troef.s;
+    if(ct&&!wt)winner=e;
+    else if(ct&&wt&&RV[c.r]>RV[w.r])winner=e;
+    else if(!ct&&!wt&&c.s===lead.s&&RV[c.r]>RV[w.r])winner=e;
+  }
+  trickWins[winner.pid]=(trickWins[winner.pid]||0)+1;
+  const wp=players.find(p=>p.id===winner.pid);
+  document.getElementById('trick-winner').textContent=wp.name;
+  document.getElementById('trick-end-cards').innerHTML='<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">'+
+    currentTrick.map(({pid,card})=>{
+      const pp=players.find(p=>p.id===pid);const r=RED.includes(card.s);
+      return`<div style="text-align:center;"><div class="tc ${r?'red':'blk'}"><span style="font-size:18px;">${card.s}</span><br><span style="font-size:11px;">${card.r}</span></div><div style="font-size:10px;margin-top:3px;color:#666;">${pp.name}</div></div>`;
+    }).join('')+'</div>';
+  const totalPlayed=Object.values(trickWins).reduce((a,b)=>a+b,0);
+  currentTrick=[];trickNum++;
+  if(totalPlayed>=totalTricks){
+    document.getElementById('next-trick-btn').style.display='none';
+    show('s-trick-end');setTimeout(()=>showRoundEnd(),400);
+  }else{
+    document.getElementById('next-trick-btn').style.display='block';
+    activePlayer=players.findIndex(p=>p.id===winner.pid);
+    show('s-trick-end');
+  }
+}
+
+function nextTrick(){passTo(players[activePlayer].id,'play');}
+
+function showRoundEnd(){
+  players.forEach(p=>{
+    const bid=bids[p.id]??0,won=trickWins[p.id]??0;
+    if(bid===won){p.score.push(bid);p.bols.push(0);}
+    else{p.score.push(0);p.bols.push(1);}
+  });
+  document.getElementById('round-results').innerHTML=players.map(p=>{
+    const bid=bids[p.id]??0,won=trickWins[p.id]??0,ok=bid===won;
+    return`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:0.5px solid rgba(0,0,0,0.08);">
+      <div style="width:32px;height:32px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:#3C3489;flex-shrink:0;">${p.name[0].toUpperCase()}</div>
+      <span style="flex:1;font-size:14px;">${p.name}</span>
+      <span style="font-size:12px;color:#666;">${won}/${bid}</span>
+      <span class="bdg ${ok?'bg':'br'}">${ok?'+ '+bid+' pt':'bol'}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('nxt-rnd-btn').textContent=roundIdx+1>=RSEQ.length?'Eindstand bekijken':'Volgende ronde →';
+  show('s-round-end');
+}
+
+function nextRound(){roundIdx++;if(roundIdx>=RSEQ.length){showEnd();return;}startRound();}
+
+function showEnd(){
+  const totals=players.map(p=>({name:p.name,total:p.score.reduce((a,b)=>a+b,0),bols:p.bols.reduce((a,b)=>a+b,0)})).sort((a,b)=>b.total-a.total||(a.bols-b.bols));
+  const w=totals[0];
+  document.getElementById('end-winner').textContent=w.name;
+  document.getElementById('end-detail').textContent=w.total+' punten · '+w.bols+' bollen';
+  document.getElementById('end-list').innerHTML=totals.map((p,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid rgba(0,0,0,0.08);font-size:14px;"><span>${i+1}. ${p.name}</span><span>${p.total} pt · ${p.bols} bol</span></div>`).join('');
+  show('s-end');
+}
+
+function goScore(){prevSc=document.querySelector('.sc.on').id;renderScore();show('s-score');}
+function backFromScore(){show(prevSc);}
+function renderScore(){
+  const hdr='<tr><th>Speler</th>'+RSEQ.map((_,i)=>'<th>'+(i+1)+'</th>').join('')+'<th>Tot.</th><th>Bol</th></tr>';
+  const rows=players.map(p=>{
+    const tot=p.score.reduce((a,b)=>a+b,0),tb=p.bols.reduce((a,b)=>a+b,0);
+    return'<tr><td>'+p.name+'</td>'+RSEQ.map((_,i)=>{
+      if(i>=p.score.length)return'<td style="color:#bbb;">-</td>';
+      return p.bols[i]?'<td><span class="bol-dot"></span></td>':'<td>'+p.score[i]+'</td>';
+    }).join('')+'<td style="font-weight:600;">'+tot+'</td><td>'+tb+'</td></tr>';
+  }).join('');
+  document.getElementById('score-tbl').innerHTML='<thead>'+hdr+'</thead><tbody>'+rows+'</tbody>';
+}
+
+function visCard(c){const r=RED.includes(c.s);return`<div class="pc ${r?'red':'blk'}" style="cursor:default;"><span class="su">${c.s}</span><span class="rk">${c.r}</span></div>`;}
+function smallCard(c){const r=RED.includes(c.s);return`<div class="pc-sm ${r?'red':'blk'}"><span class="su">${c.s}</span><span class="rk">${c.r}</span></div>`;}
+
+function renderRind(id){
+  document.getElementById(id).innerHTML=RSEQ.map((_,i)=>{
+    let c='rd';if(i===5)c+=' mid';if(i<roundIdx)c+=' done';if(i===roundIdx)c+=' cur';
+    return`<div class="${c}"></div>`;
+  }).join('');
+}
+function renderTroefCard(id){
+  const d=document.getElementById(id);
+  if(!troef){d.innerHTML='<span style="font-size:13px;color:#666;">Geen troef</span>';return;}
+  const r=RED.includes(troef.s);
+  d.innerHTML=`<div class="pc ${r?'red':'blk'}" style="cursor:default;"><span class="su">${troef.s}</span><span class="rk">${troef.r}</span></div>`;
+}
+function renderTroefSmall(id){
+  const d=document.getElementById(id);
+  if(!troef){d.innerHTML='<span style="font-size:13px;color:#666;">Geen</span>';return;}
+  const r=RED.includes(troef.s);
+  d.innerHTML=`<span style="font-size:18px;${r?'color:#D85A30;':'color:#1a1a1a;'}">${troef.s} ${troef.r}</span>`;
+}
+
+// ── SERVICE WORKER REGISTREREN ──
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(()=>console.log('SW registered')).catch(e=>console.log('SW error',e));
+  });
+}
+
+// ── iOS INSTALLEER BANNER ──
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=window.navigator.standalone;
+if(isIOS&&!isStandalone){
+  setTimeout(()=>{document.getElementById('install-banner').style.display='block';},3000);
+}
+</script>
+</body>
+</html>
